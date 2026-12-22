@@ -120,6 +120,8 @@ winapi = { version = "0.3", features = [
     "handleapi",
     "processthreadsapi",
     "winerror",
+    "winbase",
+    "winnt",
     "memoryapi",
     "shellapi",
     "devguid",

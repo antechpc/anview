@@ -36,7 +36,7 @@ if ($now.Count -ne 1 -or $now[0].H -ne $healthy) { Logs; $now; throw 'expected t
 function Close-All([string]$name) {
     [void][W]::PostMessage((Main-Window).H, 0x10, [IntPtr]::Zero, [IntPtr]::Zero)
     for ($i = 0; $i -lt 20 -and (Ids); $i++) { Start-Sleep 1 }
-    if (Ids) { Get-CimInstance Win32_Process -Filter "Name='ANVIEW.exe'" | Format-List ProcessId, CommandLine; Logs; throw "${name}: still running after closing" }
+    if (Ids) { Get-CimInstance Win32_Process -Filter "Name='ANVIEW.exe'" | Format-List ProcessId, ParentProcessId, CreationDate, CommandLine; Get-ChildItem "$env:windir\System32\config\systemprofile\AppData\Roaming\ANVIEW\log" -Recurse -File -ErrorAction SilentlyContinue | ForEach-Object { "== $($_.FullName)"; Get-Content $_.FullName -Tail 40 }; Logs; throw "${name}: still running after closing" }
     "PASS: ${name}: everything closed after $i s"
 }
 Close-All 'after opening twice'

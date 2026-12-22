@@ -212,3 +212,32 @@ pub extern "C" fn anview_exit() {
         TerminateProcess(GetCurrentProcess(), 0);
     }
 }
+
+/// For the elevated helper, which runs as SYSTEM: it must never outlive the ANVIEW
+/// window that started it, however that window ended. `launch_name` carries the process
+/// ID of the window, see `new_shmem_name()` in ipc/portable.rs.
+#[cfg(windows)]
+pub fn quit_with_window(launch_name: &str) {
+    use winapi::um::{
+        processthreadsapi::{GetCurrentProcess, OpenProcess, TerminateProcess},
+        synchapi::WaitForSingleObject,
+        winbase::INFINITE,
+        winnt::SYNCHRONIZE,
+    };
+    let Some(pid) = launch_name
+        .rsplitn(4, '_')
+        .nth(2)
+        .and_then(|pid| pid.parse().ok())
+    else {
+        return;
+    };
+    let window = unsafe { OpenProcess(SYNCHRONIZE, 0, pid) } as usize;
+    std::thread::spawn(move || {
+        if window != 0 {
+            unsafe { WaitForSingleObject(window as _, INFINITE) };
+        }
+        // Time for an orderly end: release pressed keys, stop capturing.
+        std::thread::sleep(std::time::Duration::from_secs(3));
+        unsafe { TerminateProcess(GetCurrentProcess(), 0) };
+    });
+}

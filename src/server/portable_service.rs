@@ -362,6 +362,7 @@ pub mod server {
                 return;
             }
         };
+        crate::anview::quit_with_window(&shmem_name);
         let (authenticated, ready) = std::sync::mpsc::channel();
         let ipc_thread = match std::thread::Builder::new()
             .spawn(move || run_ipc_client(&shmem_name, authenticated))
