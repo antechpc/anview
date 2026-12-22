@@ -65,3 +65,50 @@ pub fn apply() {
     fill(&config::BUILTIN_SETTINGS, BUILTIN);
     fill(&config::HARD_SETTINGS, HARD);
 }
+
+/// Closes older ANVIEW processes of this user that no longer answer. Returns how many.
+///
+/// The caller has already found the running instance unresponsive. This process, its
+/// ancestors (the self-extracting ANVIEW.exe has the same name) and anything started
+/// after it are left alone, and so is an installed copy, which its service looks after.
+#[cfg(windows)]
+pub fn close_stuck_instances() -> usize {
+    use hbb_common::{log, sysinfo::System};
+    if crate::platform::is_installed() {
+        return 0;
+    }
+    let mut sys = System::new();
+    sys.refresh_processes();
+    let Some(me) = sys.process((std::process::id() as usize).into()) else {
+        return 0;
+    };
+    let mut family = vec![me.pid()];
+    while let Some(parent) = family
+        .last()
+        .and_then(|pid| sys.process(*pid))
+        .and_then(|p| p.parent())
+    {
+        if family.contains(&parent) {
+            break;
+        }
+        family.push(parent);
+    }
+    let exe = format!("{}.exe", APP_NAME).to_lowercase();
+    let mut closed = 0;
+    for (pid, process) in sys.processes() {
+        if process.name().to_lowercase() != exe
+            || family.contains(pid)
+            || process.parent() == Some(me.pid())
+            || process.user_id() != me.user_id()
+            || process.start_time() >= me.start_time()
+        {
+            continue;
+        }
+        let done = process.kill();
+        log::info!("Close stuck instance {pid}: {done}");
+        if done {
+            closed += 1;
+        }
+    }
+    closed
+}

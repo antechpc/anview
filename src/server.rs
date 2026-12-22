@@ -681,7 +681,9 @@ pub async fn start_server(is_server: bool, no_server: bool) {
         if !crate::is_server() {
             if let Err(err) = start_gui_ipc().await {
                 log::error!("Local hosting unavailable: failed to start GUI IPC listener: {err:#}");
-                return;
+                if !replace_stuck_instance().await {
+                    return;
+                }
             }
         }
         crate::common::set_server_running(true);
@@ -784,6 +786,35 @@ pub async fn start_server(is_server: bool, no_server: bool) {
             }
         }
     }
+}
+
+/// Another ANVIEW owns the IPC pipe but did not answer. Left alone, this window would
+/// never get a password. Ask once more, patiently, so that a busy instance (it may be
+/// in a session) is not mistaken for a stuck one, then close it and take its place.
+#[cfg(windows)]
+async fn replace_stuck_instance() -> bool {
+    if let Ok(mut conn) = crate::ipc::connect(3000, "").await {
+        if conn.send(&Data::SyncConfig(None)).await.is_ok()
+            && matches!(conn.next_timeout(3000).await, Ok(Some(_)))
+        {
+            log::info!("The other instance is alive, leave it running");
+            return false;
+        }
+    }
+    let closed = hbb_common::tokio::task::spawn_blocking(crate::anview::close_stuck_instances)
+        .await
+        .unwrap_or(0);
+    if closed == 0 {
+        return false;
+    }
+    for _ in 0..10 {
+        hbb_common::sleep(0.3).await;
+        if start_gui_ipc().await.is_ok() {
+            log::info!("Took over from a stuck instance");
+            return true;
+        }
+    }
+    false
 }
 
 #[cfg(windows)]
