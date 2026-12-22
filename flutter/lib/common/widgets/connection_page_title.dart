@@ -11,7 +11,7 @@ Widget getConnectionPageTitle(BuildContext context, bool isWeb) {
           child: Row(
         children: [
           AutoSizeText(
-            translate('Control Remote Desktop'),
+            isWeb ? translate('Control Remote Desktop') : 'Điều khiển máy khác',
             maxLines: 1,
             style: Theme.of(context)
                 .textTheme
