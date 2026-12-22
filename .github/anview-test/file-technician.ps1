@@ -13,4 +13,11 @@ $r = $all | Where-Object { $_.H -ne $w.H -and $_.W -gt 400 } | Select-Object -Fi
 if (-not $r) { Logs; throw 'no file window' }
 [void][W]::ShowWindow($r.H, 3); Start-Sleep 3
 Shot tech-2-files
+# Search the local side for the file, select it, "Gui".
+[W]::Click(306, 140); Start-Sleep 1
+[Windows.Forms.SendKeys]::SendWait('anview-gui'); Start-Sleep 2
+[W]::Click(90, 254); Start-Sleep 1
+Shot tech-3-selected
+[W]::Click(320, 192); Start-Sleep 12
+Shot tech-4-sent
 Logs
