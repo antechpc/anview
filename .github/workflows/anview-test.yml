@@ -12,6 +12,28 @@ permissions:
   contents: read
 
 jobs:
+  stuck:
+    runs-on: windows-2022
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+        with:
+          persist-credentials: false
+          sparse-checkout: .github/anview-test
+      - name: Fetch the build under test
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh run download $(cat .github/anview-test/run-id) -R ${{ github.repository }} -n ANVIEW
+      - name: Open ANVIEW next to a frozen one, twice, and close it
+        shell: powershell
+        run: .\.github\anview-test\stuck.ps1
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: always()
+        with:
+          name: stuck-pictures
+          path: pic
+
   host:
     runs-on: windows-2022
     timeout-minutes: 20

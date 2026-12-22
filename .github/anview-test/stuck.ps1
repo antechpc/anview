@@ -26,9 +26,9 @@ Password-Shown 'after a frozen window'
 
 # 2. Opening it again only brings the healthy window to the front.
 function Main-Windows { @(Windows-Of ANVIEW | Where-Object { $_.Title -eq 'ANVIEW' -and $_.W -gt 500 }) }
-$healthy = (Main-Windows)[0].H
+$healthy = @(Main-Windows)[0].H
 Start-Process .\ANVIEW.exe; Start-Process .\ANVIEW.exe; Start-Sleep 25
-$now = Main-Windows
+$now = @(Main-Windows)
 if ($now.Count -ne 1 -or $now[0].H -ne $healthy) { Logs; $now; throw 'expected the same single window' }
 'PASS: opened again, still the same window'
 
@@ -44,7 +44,8 @@ Close-All 'after opening twice'
 # Three clicks at once, with nothing running yet.
 1..3 | ForEach-Object { Start-Process .\ANVIEW.exe }
 [void](Main-Window); Start-Sleep 30
-if ((Main-Windows).Count -ne 1) { Logs; throw "three clicks opened $((Main-Windows).Count) windows" }
+$n = @(Main-Windows).Count
+if ($n -ne 1) { Logs; throw "three clicks opened $n windows" }
 'PASS: three clicks, one window'
 Password-Shown 'after three clicks'
 Close-All 'after three clicks'
