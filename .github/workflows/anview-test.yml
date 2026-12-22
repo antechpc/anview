@@ -1,4 +1,4 @@
-# Repeats the two-machine test on an existing build (.github/anview-test/run-id).
+# Repeats the checks on an existing build (.github/anview-test/run-id).
 name: ANVIEW test
 
 on:
