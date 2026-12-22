@@ -1276,7 +1276,13 @@ pub fn get_custom_rendezvous_server(custom: String) -> String {
 }
 
 #[inline]
-pub fn get_api_server(api: String, custom: String) -> String {
+pub fn get_api_server(_api: String, _custom: String) -> String {
+    // ANVIEW runs only the ID and relay servers, there is no API server to report to.
+    "".to_owned()
+}
+
+#[allow(dead_code)]
+fn get_api_server_stock(api: String, custom: String) -> String {
     if Config::no_register_device() {
         return "".to_owned();
     }
@@ -2534,6 +2540,7 @@ pub fn rustdesk_interval(i: Interval) -> ThrottledInterval {
 }
 
 pub fn load_custom_client() {
+    crate::anview::apply();
     #[cfg(debug_assertions)]
     if let Ok(data) = std::fs::read_to_string("./custom.txt") {
         read_custom_client(data.trim());

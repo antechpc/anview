@@ -2661,49 +2661,38 @@ class _AboutState extends State<_About> {
               SelectionArea(
                   child: Text('${translate('ID')}: $myId')
                       .marginSymmetric(vertical: 4.0)),
-              InkWell(
-                  onTap: () {
-                    launchUrlString('https://rustdesk.com/privacy.html');
-                  },
+              const SelectionArea(
                   child: Text(
-                    translate('Privacy Statement'),
-                    style: linkStyle,
-                  ).marginSymmetric(vertical: 4.0)),
+                'ANTECH Computer\n'
+                'Hotline: 0914 449 194 - 0349 979 991\n'
+                'Địa chỉ: Số 128, đường 30/6, phường Hoa Lư, tỉnh Ninh Bình\n'
+                'Email: support@itantech.com',
+                style: TextStyle(height: 1.6),
+              )).marginSymmetric(vertical: 8.0),
               InkWell(
-                  onTap: () {
-                    launchUrlString('https://rustdesk.com');
-                  },
-                  child: Text(
-                    translate('Website'),
-                    style: linkStyle,
-                  ).marginSymmetric(vertical: 4.0)),
-              Container(
-                decoration: const BoxDecoration(color: Color(0xFF2c8cff)),
-                padding:
-                    const EdgeInsets.symmetric(vertical: 24, horizontal: 8),
-                child: SelectionArea(
-                    child: Row(
-                  children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'Copyright © ${DateTime.now().toString().substring(0, 4)} Purslane Tech Pte. Ltd.\n$license',
-                            style: const TextStyle(color: Colors.white),
-                          ),
-                          Text(
-                            translate('Slogan_tip'),
-                            style: TextStyle(
-                                fontWeight: FontWeight.w800,
-                                color: Colors.white),
-                          )
-                        ],
-                      ),
-                    ),
-                  ],
-                )),
-              ).marginSymmetric(vertical: 4.0)
+                  onTap: () => launchUrlString('https://itantech.com'),
+                  child: const Text('itantech.com', style: linkStyle)
+                      .marginSymmetric(vertical: 4.0)),
+              const Divider(),
+              // AGPL-3.0: keep the original authorship and offer the source.
+              SelectionArea(
+                child: Text(
+                  'ANVIEW được sửa đổi từ phần mềm mã nguồn mở RustDesk, theo giấy phép AGPL-3.0.\n'
+                  'Copyright © ${DateTime.now().year} Purslane Tech Pte. Ltd. (RustDesk)\n'
+                  '$license',
+                  style: const TextStyle(height: 1.5),
+                ),
+              ).marginSymmetric(vertical: 4.0),
+              InkWell(
+                  onTap: () =>
+                      launchUrlString('https://github.com/antechpc/anview'),
+                  child: const Text('Mã nguồn ANVIEW', style: linkStyle)
+                      .marginSymmetric(vertical: 4.0)),
+              InkWell(
+                  onTap: () =>
+                      launchUrlString('https://github.com/rustdesk/rustdesk'),
+                  child: const Text('Dự án RustDesk gốc', style: linkStyle)
+                      .marginSymmetric(vertical: 4.0)),
             ],
           ).marginOnly(left: _kContentHMargin)
         ]),

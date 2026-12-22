@@ -204,6 +204,7 @@ class _ConnectionPageState extends State<ConnectionPage>
   final RxBool _idInputFocused = false.obs;
   final FocusNode _idFocusNode = FocusNode();
   final TextEditingController _idEditingController = TextEditingController();
+  final TextEditingController _passwordController = TextEditingController();
 
   String selectedConnectionType = 'Connect';
 
@@ -244,6 +245,7 @@ class _ConnectionPageState extends State<ConnectionPage>
     _idFocusNode.removeListener(onFocusChanged);
     _idFocusNode.dispose();
     _idEditingController.dispose();
+    _passwordController.dispose();
     if (Get.isRegistered<IDTextEditingController>()) {
       Get.delete<IDTextEditingController>();
     }
@@ -333,7 +335,11 @@ class _ConnectionPageState extends State<ConnectionPage>
       bool isTerminal = false,
       bool isTcpTunneling = false}) {
     var id = _idController.id;
+    // A one-time password is spent by the login it opens, so it is not kept.
+    final password = _passwordController.text.replaceAll(' ', '');
+    _passwordController.clear();
     connect(context, id,
+        password: password.isEmpty ? null : password,
         isFileTransfer: isFileTransfer,
         isViewCamera: isViewCamera,
         isTerminal: isTerminal,
@@ -550,22 +556,44 @@ class _ConnectionPageState extends State<ConnectionPage>
                 )),
               ],
             ),
+            TextField(
+              controller: _passwordController,
+              autocorrect: false,
+              enableSuggestions: false,
+              keyboardType: TextInputType.visiblePassword,
+              style: const TextStyle(fontSize: 20, height: 1.4),
+              maxLines: 1,
+              decoration: const InputDecoration(
+                  filled: false,
+                  hintText: 'Mật khẩu khách đọc',
+                  contentPadding:
+                      EdgeInsets.symmetric(horizontal: 15, vertical: 13)),
+              onSubmitted: (_) => onConnect(),
+            ).workaroundFreezeLinuxMint().marginOnly(top: 10),
             Padding(
               padding: const EdgeInsets.only(top: 13.0),
               child: Row(mainAxisAlignment: MainAxisAlignment.end, children: [
+                Expanded(
+                  child: SizedBox(
+                    height: 38.0,
+                    child: ElevatedButton(
+                      onPressed: () => onConnect(),
+                      child: const Text('Điều khiển'),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 8),
                 SizedBox(
-                  height: 28.0,
-                  child: ElevatedButton(
-                    onPressed: () {
-                      onConnect();
-                    },
-                    child: Text(translate("Connect")),
+                  height: 38.0,
+                  child: OutlinedButton(
+                    onPressed: () => onConnect(isFileTransfer: true),
+                    child: const Text('Chỉ gửi file'),
                   ),
                 ),
                 const SizedBox(width: 8),
                 Container(
-                  height: 28.0,
-                  width: 28.0,
+                  height: 38.0,
+                  width: 38.0,
                   decoration: BoxDecoration(
                     border: Border.all(color: Theme.of(context).dividerColor),
                     borderRadius: BorderRadius.circular(8),

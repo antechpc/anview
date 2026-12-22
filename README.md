@@ -1,3 +1,7 @@
+> **ANVIEW** là bản sửa đổi của [RustDesk](https://github.com/rustdesk/rustdesk) do ANTECH (itantech.com) thực hiện từ tháng 12/2026: đổi tên, giao diện và máy chủ kết nối. Không phải sản phẩm của RustDesk hay Purslane Tech. Giấy phép: AGPL-3.0, xem [LICENCE](LICENCE).
+>
+> ANVIEW is a modified version of RustDesk, changed by ANTECH since December 2026 (name, interface, connection server). It is not affiliated with or endorsed by RustDesk. The original README follows.
+
 <p align="center">
   <img src="res/logo-header.svg" alt="RustDesk - Your remote desktop"><br>
   <a href="#raw-steps-to-build">Build</a> •
