@@ -18,8 +18,8 @@ if (-not $r) { Logs; throw 'no session window' }
 # Notepad is in front on the other machine: type there and save with Ctrl+S.
 [W]::Click($r.X + [int]($r.W / 2), $r.Y + [int]($r.HT / 2)); Start-Sleep 1
 Shot tech-3-clicked
-[Windows.Forms.SendKeys]::SendWait('anview-ok'); Start-Sleep 2
-[Windows.Forms.SendKeys]::SendWait('^s'); Start-Sleep 5
+[W]::Type('anview-ok'); Start-Sleep 2
+[W]::CtrlS(); Start-Sleep 5
 Shot tech-4-typed
 Start-Sleep 20
 Shot tech-5-later

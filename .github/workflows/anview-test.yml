@@ -1,0 +1,77 @@
+# Repeats the two-machine test on an existing build (.github/anview-test/run-id).
+name: ANVIEW test
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [anview]
+    paths: [".github/anview-test/**", ".github/workflows/anview-test.yml"]
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  host:
+    runs-on: windows-2022
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+        with:
+          persist-credentials: false
+          sparse-checkout: .github/anview-test
+      - name: Fetch the build under test
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh run download $(cat .github/anview-test/run-id) -R ${{ github.repository }} -n ANVIEW
+      - name: Start ANVIEW and copy its ID and password
+        shell: powershell
+        run: .\.github\anview-test\host.ps1 start
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: host-info
+          path: host.txt
+      - name: Wait to be controlled
+        shell: powershell
+        run: .\.github\anview-test\host.ps1 wait
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: always()
+        with:
+          name: host-pictures
+          path: pic
+
+  technician:
+    runs-on: windows-2022
+    timeout-minutes: 20
+    permissions:
+      actions: read
+      contents: read
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+        with:
+          persist-credentials: false
+          sparse-checkout: .github/anview-test
+      - name: Fetch the build under test
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh run download $(cat .github/anview-test/run-id) -R ${{ github.repository }} -n ANVIEW
+      - name: Wait for the host
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for i in $(seq 1 60); do
+            gh run download ${{ github.run_id }} -R ${{ github.repository }} -n host-info 2>/dev/null && exit 0
+            sleep 5
+          done
+          exit 1
+      - name: Connect and control
+        shell: powershell
+        run: .\.github\anview-test\technician.ps1
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: always()
+        with:
+          name: technician-pictures
+          path: pic

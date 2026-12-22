@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
   push:
     branches: [anview]
-    paths-ignore: ["docs/**", "README.md"]
+    paths-ignore: ["docs/**", "README.md", ".github/anview-test/**", ".github/workflows/anview-test.yml"]
 
 permissions:
   contents: read
