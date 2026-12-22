@@ -225,7 +225,7 @@ class _DesktopHomePageState extends State<DesktopHomePage>
             ),
           ),
           const SizedBox(height: 10),
-          const Text('Đọc hai dòng số dưới đây cho kỹ thuật viên.',
+          const Text('Windows hỏi quyền thì bấm Yes, rồi đọc hai số dưới đây.',
               style: TextStyle(color: _kSub, fontSize: 13)),
         ],
       ),

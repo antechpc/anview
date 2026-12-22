@@ -33,6 +33,9 @@ const LOCAL_DEFAULTS: &[(&str, &str)] = &[
     ("lang", "vi"),
     ("theme", "dark"),
     ("enable-check-update", "N"),
+    // Windows asks the customer for administrator rights once, when ANVIEW opens.
+    // Answering "No" is fine, the technician can ask again during the session.
+    ("pre-elevate-service", "Y"),
 ];
 
 const BUILTIN: &[(&str, &str)] = &[
