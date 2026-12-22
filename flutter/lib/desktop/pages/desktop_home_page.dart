@@ -32,8 +32,19 @@ class DesktopHomePage extends StatefulWidget {
   State<DesktopHomePage> createState() => _DesktopHomePageState();
 }
 
-const borderColor = Color(0xFFB01F22);
+const borderColor = Color(0xFFE4252D);
 const _kAntechHotline = '0914 449 194 - 0349 979 991';
+// The colours of ANTECH's AnCheck Pro.
+const _kSide = Color(0xFF090C14);
+const _kCard = Color(0xFF161C2A);
+const _kLine = Color(0xFF283146);
+const _kText = Color(0xFFEAEEF6);
+const _kSub = Color(0xFF8A94A8);
+const _kGreen = Color(0xFF22C55E);
+const _kBrandGradient = LinearGradient(
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+    colors: [Color(0xFFE4252D), Color(0xFFA01616)]);
 const _kAntechWebsite = 'https://itantech.com';
 
 class _DesktopHomePageState extends State<DesktopHomePage>
@@ -123,7 +134,7 @@ class _DesktopHomePageState extends State<DesktopHomePage>
       value: gFFI.serverModel,
       child: Container(
         width: isIncomingOnly ? 280.0 : 320.0,
-        color: MyTheme.accent,
+        color: _kSide,
         child: Stack(
           children: [
             Column(
@@ -183,66 +194,72 @@ class _DesktopHomePageState extends State<DesktopHomePage>
 
   Widget _buildBrand(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(24, 20, 12, 20),
+      padding: const EdgeInsets.fromLTRB(18, 16, 8, 14),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              Container(
-                padding: const EdgeInsets.all(4),
-                decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(8)),
-                child: loadIcon(36),
-              ),
-              const SizedBox(width: 10),
-              const Expanded(
-                child: Text('ANVIEW',
-                    style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 24,
-                        fontWeight: FontWeight.w800)),
-              ),
+              Image.asset('assets/anview_logo.png',
+                  width: 206, filterQuality: FilterQuality.medium),
+              const Spacer(),
               if (!bind.isDisableSettings()) buildPopupMenu(context),
             ],
           ),
-          const SizedBox(height: 18),
-          const Text('Cho Antech hỗ trợ máy này',
-              style: TextStyle(
-                  color: Colors.white,
-                  fontSize: 17,
-                  fontWeight: FontWeight.w700)),
-          const SizedBox(height: 4),
-          const Text('Đọc hai dòng dưới cho kỹ thuật viên.',
-              style: TextStyle(color: Colors.white, fontSize: 13)),
+          const SizedBox(height: 14),
+          // The slanted ribbon used across ANTECH's artwork.
+          Padding(
+            padding: const EdgeInsets.only(left: 5),
+            child: Transform(
+              transform: Matrix4.skewX(-0.18),
+              child: Container(
+                decoration: const BoxDecoration(gradient: _kBrandGradient),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
+                child: const Text('Cho ANTECH hỗ trợ máy này',
+                    style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 15,
+                        fontWeight: FontWeight.w800)),
+              ),
+            ),
+          ),
+          const SizedBox(height: 10),
+          const Text('Đọc hai dòng số dưới đây cho kỹ thuật viên.',
+              style: TextStyle(color: _kSub, fontSize: 13)),
         ],
       ),
     );
   }
 
   Widget _buildContact() {
-    const style = TextStyle(color: Colors.white, fontSize: 13, height: 1.5);
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.fromLTRB(24, 12, 16, 16),
+      margin: const EdgeInsets.fromLTRB(16, 8, 16, 14),
+      padding: const EdgeInsets.fromLTRB(16, 11, 12, 12),
+      decoration: BoxDecoration(
+          gradient: _kBrandGradient, borderRadius: BorderRadius.circular(10)),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-              'Ai có ID và mật khẩu này sẽ vào được máy ngay. Chỉ đọc cho kỹ thuật viên Antech.',
-              style: style),
-          const SizedBox(height: 10),
-          const SelectableText('Hotline: $_kAntechHotline',
+          const Text('CẦN GIÚP? GỌI ANTECH',
               style: TextStyle(
                   color: Colors.white,
-                  fontSize: 14,
+                  fontSize: 12,
                   fontWeight: FontWeight.w700)),
-          const SizedBox(height: 2),
+          const SizedBox(height: 3),
+          const SelectableText(_kAntechHotline,
+              style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 16,
+                  fontWeight: FontWeight.w800)),
+          const SizedBox(height: 3),
           InkWell(
             onTap: () => launchUrl(Uri.parse(_kAntechWebsite)),
-            child: Text('itantech.com',
-                style: style.copyWith(
+            child: const Text('itantech.com',
+                style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 13,
                     decoration: TextDecoration.underline,
                     decorationColor: Colors.white)),
           ),
@@ -251,12 +268,45 @@ class _DesktopHomePageState extends State<DesktopHomePage>
     );
   }
 
-  static const _boardLabelStyle = TextStyle(fontSize: 13, color: Colors.white);
+  static const _boardLabelStyle = TextStyle(fontSize: 13, color: _kSub);
   static const _boardValueStyle = TextStyle(
       fontSize: 32,
       height: 1.25,
-      color: Colors.white,
+      color: _kText,
       fontWeight: FontWeight.w700);
+
+  Widget _board(Color bar, List<Widget> children) {
+    return Container(
+      margin: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+      decoration: BoxDecoration(
+        color: _kCard,
+        border: Border.all(color: _kLine),
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(9),
+        child: Stack(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(18, 10, 12, 10),
+              child: SizedBox(
+                width: double.infinity,
+                child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: children),
+              ),
+            ),
+            Positioned(
+                left: 0,
+                top: 0,
+                bottom: 0,
+                width: 4,
+                child: ColoredBox(color: bar)),
+          ],
+        ),
+      ),
+    );
+  }
 
   Widget _boardButton(String text, VoidCallback onPressed,
       {bool filled = false}) {
@@ -264,11 +314,11 @@ class _DesktopHomePageState extends State<DesktopHomePage>
       height: 36,
       child: TextButton(
         style: TextButton.styleFrom(
-          backgroundColor: filled ? Colors.white : Colors.transparent,
-          foregroundColor: filled ? const Color(0xFF8A1518) : Colors.white,
+          backgroundColor: filled ? MyTheme.accent : Colors.transparent,
+          foregroundColor: filled ? Colors.white : _kText,
           padding: const EdgeInsets.symmetric(horizontal: 14),
-          side: const BorderSide(color: Colors.white),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
+          side: BorderSide(color: filled ? MyTheme.accent : _kLine),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
         ),
         onPressed: onPressed,
         child: Text(text,
@@ -279,36 +329,30 @@ class _DesktopHomePageState extends State<DesktopHomePage>
 
   buildIDBoard(BuildContext context) {
     final model = gFFI.serverModel;
-    return Padding(
-      padding: const EdgeInsets.only(left: 24, right: 16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Text('ID của máy', style: _boardLabelStyle),
-          GestureDetector(
-            onDoubleTap: () {
-              Clipboard.setData(ClipboardData(text: model.serverId.text));
-              showToast(translate("Copied"));
-            },
-            child: ValueListenableBuilder<TextEditingValue>(
-              valueListenable: model.serverId,
-              builder: (_, value, __) => AutoSizeText(
-                  value.text.isEmpty ? '...' : value.text,
-                  maxLines: 1,
-                  minFontSize: 16,
-                  style: _boardValueStyle),
-            ),
-          ),
-        ],
+    return _board(_kGreen, [
+      const Text('ID của máy', style: _boardLabelStyle),
+      GestureDetector(
+        onDoubleTap: () {
+          Clipboard.setData(ClipboardData(text: model.serverId.text));
+          showToast(translate("Copied"));
+        },
+        child: ValueListenableBuilder<TextEditingValue>(
+          valueListenable: model.serverId,
+          builder: (_, value, __) => AutoSizeText(
+              value.text.isEmpty ? '...' : value.text,
+              maxLines: 1,
+              minFontSize: 16,
+              style: _boardValueStyle),
+        ),
       ),
-    );
+    ]);
   }
 
   Widget buildPopupMenu(BuildContext context) {
     return IconButton(
       onPressed: DesktopTabPage.onAddSetting,
       tooltip: translate('Settings'),
-      icon: const Icon(Icons.settings, size: 20, color: Colors.white),
+      icon: const Icon(Icons.settings, size: 20, color: _kSub),
     );
   }
 
@@ -325,12 +369,11 @@ class _DesktopHomePageState extends State<DesktopHomePage>
   buildPasswordBoard2(BuildContext context, ServerModel model) {
     final showOneTime = model.approveMode != 'click' &&
         model.verificationMethod != kUsePermanentPassword;
-    return Padding(
-      padding: const EdgeInsets.only(left: 24, right: 16, top: 14, bottom: 8),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Text('Mật khẩu (đổi sau mỗi lần kết nối)',
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _board(MyTheme.accent, [
+          const Text('Mật khẩu, đổi sau mỗi lần kết nối',
               style: _boardLabelStyle),
           ValueListenableBuilder<TextEditingValue>(
             valueListenable: model.serverPasswd,
@@ -340,26 +383,32 @@ class _DesktopHomePageState extends State<DesktopHomePage>
                 minFontSize: 16,
                 style: _boardValueStyle),
           ),
-          if (showOneTime)
-            Padding(
-              padding: const EdgeInsets.only(top: 12),
-              child: Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: [
-                  _boardButton('Sao chép cả hai', () {
-                    Clipboard.setData(ClipboardData(
-                        text:
-                            'ID: ${model.serverId.text}\nMật khẩu: ${model.serverPasswd.text}'));
-                    showToast(translate("Copied"));
-                  }, filled: true),
-                  _boardButton('Đổi mật khẩu',
-                      () => bind.mainUpdateTemporaryPassword()),
-                ],
-              ),
+        ]),
+        if (showOneTime)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 4),
+            child: Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                _boardButton('Sao chép cả hai', () {
+                  Clipboard.setData(ClipboardData(
+                      text:
+                          'ID: ${model.serverId.text}\nMật khẩu: ${model.serverPasswd.text}'));
+                  showToast(translate("Copied"));
+                }, filled: true),
+                _boardButton(
+                    'Đổi mật khẩu', () => bind.mainUpdateTemporaryPassword()),
+              ],
             ),
-        ],
-      ),
+          ),
+        const Padding(
+          padding: EdgeInsets.fromLTRB(18, 8, 16, 0),
+          child: Text(
+              'Ai có hai số này sẽ vào được máy ngay. Chỉ đọc cho ANTECH.',
+              style: TextStyle(color: _kSub, fontSize: 13, height: 1.4)),
+        ),
+      ],
     );
   }
 
@@ -411,7 +460,7 @@ class _DesktopHomePageState extends State<DesktopHomePage>
         return Align(
           alignment: Alignment.centerLeft,
           child: TextButton(
-            style: TextButton.styleFrom(foregroundColor: Colors.white),
+            style: TextButton.styleFrom(foregroundColor: _kSub),
             onPressed: () async {
               await rustDeskWinManager.closeAllSubWindows();
               bind.mainGotoInstall();
@@ -420,9 +469,9 @@ class _DesktopHomePageState extends State<DesktopHomePage>
                 style: TextStyle(
                     fontSize: 13,
                     decoration: TextDecoration.underline,
-                    decorationColor: Colors.white)),
+                    decorationColor: _kSub)),
           ),
-        ).marginOnly(left: 14, top: 2);
+        ).marginOnly(left: 2);
       } else if (bind.mainIsInstalledLowerVersion()) {
         return buildInstallCard(
             "Status", "Your installation is lower version.", "Click to upgrade",
@@ -571,7 +620,7 @@ class _DesktopHomePageState extends State<DesktopHomePage>
               0, marginTop, 0, bind.isIncomingOnly() ? marginTop : 0),
           child: Container(
               decoration: BoxDecoration(
-                  color: const Color(0xFF8A1518)),
+                  color: const Color(0xFFA01616)),
               padding: EdgeInsets.fromLTRB(24, 12, 16, 12),
               child: Column(
                   mainAxisAlignment: MainAxisAlignment.start,

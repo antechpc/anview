@@ -31,7 +31,7 @@ const DEFAULTS: &[(&str, &str)] = &[
 
 const LOCAL_DEFAULTS: &[(&str, &str)] = &[
     ("lang", "vi"),
-    ("theme", "light"),
+    ("theme", "dark"),
     ("enable-check-update", "N"),
 ];
 

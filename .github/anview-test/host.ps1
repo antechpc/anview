@@ -5,7 +5,7 @@ if ($step -eq 'start') {
     $w = Main-Window; Start-Sleep 25
     [void][W]::SetForegroundWindow($w.H); Start-Sleep 1
     # "Sao chep ca hai"
-    [W]::Click($w.X + 84, $w.Y + 326); Start-Sleep 1
+    [W]::Click($w.X + 75, $w.Y + 379); Start-Sleep 1
     $text = Get-Clipboard -Raw
     Shot host-1-main
     if ($text -notmatch 'ID: ([\d ]+)[\r\n]+.*?: (\S+)') { throw "unexpected clipboard: $text" }

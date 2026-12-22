@@ -4,10 +4,10 @@ Start-Process .\ANVIEW.exe
 $w = Main-Window; Start-Sleep 20
 $w = Main-Window
 [void][W]::SetForegroundWindow($w.H); Start-Sleep 1
-[W]::Click($w.X + 500, $w.Y + 133); [Windows.Forms.SendKeys]::SendWait('^a'); [Windows.Forms.SendKeys]::SendWait($id); Start-Sleep 1
-[W]::Click($w.X + 500, $w.Y + 192); [Windows.Forms.SendKeys]::SendWait($pw); Start-Sleep 1
+[W]::Click($w.X + 500, $w.Y + 137); [Windows.Forms.SendKeys]::SendWait('^a'); [Windows.Forms.SendKeys]::SendWait($id); Start-Sleep 1
+[W]::Click($w.X + 500, $w.Y + 203); [Windows.Forms.SendKeys]::SendWait($pw); Start-Sleep 1
 Shot tech-1-filled
-[W]::Click($w.X + 431, $w.Y + 246)
+[W]::Click($w.X + 433, $w.Y + 262)
 Start-Sleep 25
 Shot tech-2-connected
 $all = @(Windows-Of ANVIEW); $all | Format-Table -AutoSize | Out-String -Width 160
