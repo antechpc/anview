@@ -63,6 +63,11 @@ pub fn core_main() -> Option<CoreMainAction> {
         // return None to terminate the process
         return None;
     }
+    // Before anything is started and before Windows is asked for administrator rights.
+    #[cfg(windows)]
+    if std::env::args().len() == 1 && crate::anview::show_open_window() {
+        return None;
+    }
     let mut args = Vec::new();
     let mut flutter_args = Vec::new();
     let mut i = 0;

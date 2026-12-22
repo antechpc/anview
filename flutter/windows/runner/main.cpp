@@ -96,6 +96,14 @@ int APIENTRY wWinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE prev,
   // Uri links dispatch
   HWND hwnd = ::FindWindowW(getWindowClassName(), app_name.c_str());
   if (hwnd != NULL) {
+    // A frozen window cannot be shown, and trying to would freeze this process too.
+    DWORD_PTR reply = 0;
+    if (::SendMessageTimeoutW(hwnd, WM_NULL, 0, 0, SMTO_ABORTIFHUNG, 2000, &reply) == 0 &&
+        ::GetLastError() != ERROR_ACCESS_DENIED) {
+      hwnd = NULL;
+    }
+  }
+  if (hwnd != NULL) {
     // Allow multiple flutter instances when being executed by parameters
     // contained in whitelists.
     bool allow_multiple_instances = false;
@@ -192,5 +200,10 @@ int APIENTRY wWinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE prev,
   }
 
   ::CoUninitialize();
+  // Does not return, see anview.rs.
+  typedef void (*FUNC_ANVIEW_EXIT)();
+  if (auto anview_exit = (FUNC_ANVIEW_EXIT)GetProcAddress(hInstance, "anview_exit")) {
+    anview_exit();
+  }
   return EXIT_SUCCESS;
 }

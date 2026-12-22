@@ -115,3 +115,100 @@ pub fn close_stuck_instances() -> usize {
     }
     closed
 }
+
+/// For a plain double click. If ANVIEW is already open, brings its window to the front
+/// and returns true: this process then has nothing left to do. Opening it twice in a
+/// row is covered too, the second one waits for the window of the first.
+#[cfg(windows)]
+pub fn show_open_window() -> bool {
+    use hbb_common::log;
+    use std::time::{Duration, Instant};
+    use winapi::um::winuser::{FindWindowW, SetForegroundWindow, ShowWindow, SW_NORMAL};
+
+    let wide = |s: &str| s.encode_utf16().chain(Some(0)).collect::<Vec<u16>>();
+    // The same class name as in flutter/windows/runner/win32_window.cpp.
+    let class = wide("FLUTTER_RUNNER_WIN32_WINDOW");
+    let title = wide(APP_NAME);
+    let start = Instant::now();
+    while start.elapsed() < Duration::from_secs(10) {
+        if claim_single_instance() {
+            return false;
+        }
+        let window = unsafe { FindWindowW(class.as_ptr(), title.as_ptr()) };
+        if !window.is_null() {
+            if !window_answers(window) {
+                break;
+            }
+            unsafe {
+                ShowWindow(window, SW_NORMAL);
+                SetForegroundWindow(window);
+            }
+            return true;
+        }
+        std::thread::sleep(Duration::from_millis(200));
+    }
+    let closed = close_stuck_instances();
+    log::warn!("ANVIEW was open but frozen, closed {closed} process(es)");
+    std::thread::sleep(Duration::from_millis(300));
+    claim_single_instance();
+    false
+}
+
+/// The mutex is held until this process ends.
+#[cfg(windows)]
+fn claim_single_instance() -> bool {
+    use winapi::{
+        shared::winerror::ERROR_ALREADY_EXISTS,
+        um::{handleapi::CloseHandle, synchapi::CreateMutexW},
+    };
+    let name: Vec<u16> = "Local\\ANVIEW-main-window\0".encode_utf16().collect();
+    unsafe {
+        let mutex = CreateMutexW(std::ptr::null_mut(), 0, name.as_ptr());
+        let error = std::io::Error::last_os_error().raw_os_error();
+        if mutex.is_null() {
+            // Held by an ANVIEW that runs as administrator.
+            return false;
+        }
+        if error == Some(ERROR_ALREADY_EXISTS as i32) {
+            CloseHandle(mutex);
+            return false;
+        }
+    }
+    true
+}
+
+#[cfg(windows)]
+fn window_answers(window: winapi::shared::windef::HWND) -> bool {
+    use winapi::{
+        shared::winerror::ERROR_ACCESS_DENIED,
+        um::winuser::{SendMessageTimeoutW, SMTO_ABORTIFHUNG, WM_NULL},
+    };
+    let mut reply = 0;
+    let sent =
+        unsafe { SendMessageTimeoutW(window, WM_NULL, 0, 0, SMTO_ABORTIFHUNG, 2000, &mut reply) };
+    sent != 0 || std::io::Error::last_os_error().raw_os_error() == Some(ERROR_ACCESS_DENIED as i32)
+}
+
+/// Ends the process once its windows are closed. A normal exit would unload every
+/// audio, video and graphics driver library one by one, and one that hangs there
+/// leaves a process behind that keeps the next ANVIEW from starting.
+#[cfg(windows)]
+#[no_mangle]
+pub extern "C" fn anview_exit() {
+    // What the exit hooks do: give the customer the wallpaper back and tell the
+    // elevated helper to quit. Neither may hold up the exit.
+    let cleanup = std::thread::spawn(|| {
+        crate::server::connection_shutdown_hook();
+        crate::portable_service::client::drop_portable_service_shared_memory();
+    });
+    for _ in 0..30 {
+        if cleanup.is_finished() {
+            break;
+        }
+        std::thread::sleep(std::time::Duration::from_millis(100));
+    }
+    unsafe {
+        use winapi::um::processthreadsapi::{GetCurrentProcess, TerminateProcess};
+        TerminateProcess(GetCurrentProcess(), 0);
+    }
+}
