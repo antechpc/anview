@@ -18,10 +18,12 @@ function Password-Shown([string]$name) {
 # 1. A frozen process that Windows can still end.
 Start-Process .\ANVIEW.exe; [void](Main-Window); Start-Sleep 20
 Password-Shown 'first window'
-$old = Ids
-foreach ($id in $old) { [void][N]::NtSuspendProcess((Get-Process -Id $id).Handle) }
+# Only the process with the window freezes, not its elevated helper.
+$old = @(Get-Process ANVIEW | Where-Object { $_.MainWindowTitle -eq 'ANVIEW' } | ForEach-Object Id)
+if ($old.Count -ne 1) { throw "expected one window process, got $old" }
+[void][N]::NtSuspendProcess((Get-Process -Id $old[0]).Handle)
 Start-Process .\ANVIEW.exe; Start-Sleep 40
-if (Ids | Where-Object { $_ -eq $old[0] -and $old.Count -eq 1 }) { Logs; throw 'the frozen window was not closed' }
+if ((Ids) -contains $old[0]) { Logs; throw 'the frozen window was not closed' }
 Password-Shown 'after a frozen window'
 
 # 2. Opening it again only brings the healthy window to the front.
