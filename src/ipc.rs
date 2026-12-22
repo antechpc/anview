@@ -738,7 +738,33 @@ pub(crate) async fn start_with_listener(postfix: &str, mut incoming: Incoming) {
     }
 }
 
+/// Set once the usual main pipe turned out to be held by an ANVIEW that Windows can
+/// no longer end. Processes started from here inherit it and use the same pipe.
+#[cfg(windows)]
+const SPARE_PIPE_ENV: &str = "ANVIEW_SPARE_PIPE";
+
+#[cfg(windows)]
+pub(crate) fn use_spare_pipe(on: bool) {
+    if on {
+        std::env::set_var(SPARE_PIPE_ENV, "1");
+    } else {
+        std::env::remove_var(SPARE_PIPE_ENV);
+    }
+}
+
+#[cfg(windows)]
+fn windows_ipc_path(postfix: &str) -> String {
+    if postfix.is_empty() && std::env::var_os(SPARE_PIPE_ENV).is_some() {
+        Config::ipc_path("_spare")
+    } else {
+        Config::ipc_path(postfix)
+    }
+}
+
 pub async fn new_listener(postfix: &str) -> ResultType<Incoming> {
+    #[cfg(windows)]
+    let path = windows_ipc_path(postfix);
+    #[cfg(not(windows))]
     let path = Config::ipc_path(postfix);
     #[cfg(any(target_os = "linux", target_os = "macos"))]
     let should_scrub_parent_entries = ensure_secure_ipc_parent_dir(&path, postfix)?;
@@ -1613,7 +1639,7 @@ pub async fn connect(ms_timeout: u64, postfix: &str) -> ResultType<ConnectionTmp
         return Ok(ConnectionTmpl::new(
             timeout(
                 ms_timeout,
-                ipc_windows::connect(&Config::ipc_path(postfix), postfix),
+                ipc_windows::connect(&windows_ipc_path(postfix), postfix),
             )
             .await??,
         ));

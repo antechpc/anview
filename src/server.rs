@@ -791,30 +791,68 @@ pub async fn start_server(is_server: bool, no_server: bool) {
 /// Another ANVIEW owns the IPC pipe but did not answer. Left alone, this window would
 /// never get a password. Ask once more, patiently, so that a busy instance (it may be
 /// in a session) is not mistaken for a stuck one, then close it and take its place.
+/// A process stuck inside a driver cannot be ended and keeps the pipe until Windows
+/// restarts, so the last resort is a spare pipe.
 #[cfg(windows)]
 async fn replace_stuck_instance() -> bool {
-    if let Ok(mut conn) = crate::ipc::connect(3000, "").await {
-        if conn.send(&Data::SyncConfig(None)).await.is_ok()
-            && matches!(conn.next_timeout(3000).await, Ok(Some(_)))
-        {
-            log::info!("The other instance is alive, leave it running");
-            return false;
-        }
+    // It may just have been closing.
+    hbb_common::sleep(0.5).await;
+    if start_gui_ipc().await.is_ok() {
+        return true;
     }
-    let closed = hbb_common::tokio::task::spawn_blocking(crate::anview::close_stuck_instances)
-        .await
-        .unwrap_or(0);
-    if closed == 0 {
+    if !main_ipc_is_silent().await {
+        log::info!("The other instance is alive, leave it running");
         return false;
     }
-    for _ in 0..10 {
+    // An earlier window may already be working on the spare pipe: join it.
+    crate::ipc::use_spare_pipe(true);
+    if main_ipc_answers(1000).await.unwrap_or(false) {
+        log::info!("Another instance is alive on the spare pipe");
+        return false;
+    }
+    crate::ipc::use_spare_pipe(false);
+    hbb_common::tokio::task::spawn_blocking(crate::anview::close_stuck_instances)
+        .await
+        .ok();
+    for _ in 0..5 {
         hbb_common::sleep(0.3).await;
         if start_gui_ipc().await.is_ok() {
             log::info!("Took over from a stuck instance");
             return true;
         }
     }
-    false
+    crate::ipc::use_spare_pipe(true);
+    match start_gui_ipc().await {
+        Ok(()) => {
+            log::warn!("The stuck instance cannot be closed, using the spare pipe");
+            true
+        }
+        Err(err) => {
+            log::error!("Failed to start on the spare pipe: {err:#}");
+            crate::ipc::use_spare_pipe(false);
+            false
+        }
+    }
+}
+
+/// Only a pipe that takes no connection or gives no reply counts as silent. Any other
+/// failure, such as a healthy window without administrator rights being refused by
+/// one that has them, says nothing about the other instance.
+#[cfg(windows)]
+async fn main_ipc_is_silent() -> bool {
+    match main_ipc_answers(3000).await {
+        Ok(answered) => !answered,
+        Err(err) => err
+            .downcast_ref::<hbb_common::tokio::time::error::Elapsed>()
+            .is_some(),
+    }
+}
+
+#[cfg(windows)]
+async fn main_ipc_answers(ms_timeout: u64) -> ResultType<bool> {
+    let mut conn = crate::ipc::connect(ms_timeout, "").await?;
+    Ok(conn.send(&Data::SyncConfig(None)).await.is_ok()
+        && matches!(conn.next_timeout(ms_timeout).await, Ok(Some(_))))
 }
 
 #[cfg(windows)]
